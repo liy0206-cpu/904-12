@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎮 Yi you的遊戲基地｜電玩遊戲大廳</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+            mono: ['"Orbitron"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    /* 主題色彩變數 */
+    :root {
+      --bg-base: #f1f5f9;
+      --grid-color: rgba(99, 102, 241, 0.08);
+      --glow-1: rgba(168, 85, 247, 0.16);
+      --glow-2: rgba(14, 165, 233, 0.16);
+      --card-bg: rgba(255, 255, 255, 0.86);
+      --card-border: rgba(148, 163, 184, 0.35);
+    }
+
+    html.dark {
+      --bg-base: #070614;
+      --grid-color: rgba(99, 102, 241, 0.13);
+      --glow-1: rgba(168, 85, 247, 0.24);
+      --glow-2: rgba(6, 182, 212, 0.22);
+      --card-bg: rgba(17, 15, 41, 0.78);
+      --card-border: rgba(139, 92, 246, 0.28);
+    }
+
+    body {
+      background-color: var(--bg-base);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* 動態賽博透視網格與光暈背景 */
+    .cyber-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 18% 20%, var(--glow-1) 0%, transparent 45%),
+        radial-gradient(circle at 82% 78%, var(--glow-2) 0%, transparent 48%),
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      animation: gridDrift 28s linear infinite;
+    }
+
+    @keyframes gridDrift {
+      0% { background-position: 0 0, 0 0, 0 0, 0 0; }
+      100% { background-position: 0 0, 0 0, 44px 44px, 44px 44px; }
+    }
+
+    /* 漂浮微粒子 */
+    .particle {
+      position: fixed;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0.55;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) scale(0.7); opacity: 0; }
+      20% { opacity: 0.65; }
+      80% { opacity: 0.65; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+
+    /* 霓虹標題發光 */
+    html.dark .neon-title {
+      text-shadow:
+        0 0 18px rgba(168, 85, 247, 0.55),
+        0 0 38px rgba(56, 189, 248, 0.35);
+    }
+
+    /* 遊戲大廳互動卡片 */
+    .game-lobby-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transform-style: preserve-3d;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+      overflow: hidden;
+    }
+
+    /* 光澤掃過特效 */
+    .game-lobby-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.14) 50%,
+        transparent 100%
+      );
+      transform: skewX(-20deg);
+      transition: left 0.65s ease;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .game-lobby-card:hover::before {
+      left: 165%;
+    }
+
+    .card-rps:hover {
+      border-color: rgba(236, 72, 153, 0.85);
+      box-shadow: 0 22px 45px -12px rgba(236, 72, 153, 0.35), 0 0 24px rgba(168, 85, 247, 0.3);
+    }
+
+    .card-dice:hover {
+      border-color: rgba(245, 158, 11, 0.85);
+      box-shadow: 0 22px 45px -12px rgba(6, 182, 212, 0.35), 0 0 24px rgba(245, 158, 11, 0.3);
+    }
+
+    /* 進場淡入上浮動畫 */
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(22px);
+      animation: revealUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.22s; }
+    .delay-3 { animation-delay: 0.34s; }
+
+    @keyframes revealUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 呼吸燈狀態點 */
+    .status-dot {
+      box-shadow: 0 0 10px #10b981;
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.65; }
+    }
+  </style>
+</head>
+<body class="text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-fuchsia-500 selection:text-white">
+
+  <!-- 動態賽博背景與粒子層 -->
+  <div class="cyber-backdrop"></div>
+  <div id="particles-container" aria-hidden="true"></div>
+
+  <!-- ==================== 頂部電玩大廳導覽列 ==================== -->
+  <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
+    <nav class="rounded-2xl border border-slate-300/70 dark:border-indigo-400/25 bg-white/80 dark:bg-slate-900/75 backdrop-blur-md px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <!-- 左側：基地徽章與連線狀態 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-600 via-purple-600 to-cyan-500 flex items-center justify-center text-white text-xl shadow-md">
+          🕹️
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-xs sm:text-sm font-extrabold tracking-widest uppercase text-indigo-600 dark:text-cyan-400">
+              YI YOU ARCADE
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 status-dot"></span>
+              ONLINE 連線中
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium hidden sm:block">
+            歡迎登入互動遊戲大廳・隨時開局對戰
+          </p>
+        </div>
+      </div>
+
+      <!-- 右側：GitHub 專案連結 & 深淺色模式切換按鈕 -->
+      <div class="flex items-center gap-2.5 ml-auto sm:ml-0">
+        <a
+          href="https://github.com/liy0206-cpu/904-12"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 dark:border-white/15 bg-slate-100/90 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 transition shadow-sm"
+          title="前往 GitHub 專案倉庫"
+        >
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+          <span>GitHub</span>
+        </a>
+
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="切換深色或亮色模式"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-indigo-400/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-amber-300 transition cursor-pointer shadow-sm"
+        >
+          <span id="theme-icon" class="text-base">🌙</span>
+          <span id="theme-label">深色模式</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== 主視覺與遊戲卡片大廳 ==================== -->
+  <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex-1 flex flex-col justify-center">
+
+    <!-- 大廳主視覺標題區 (Hero Banner) -->
+    <section class="text-center max-w-3xl mx-auto mb-10 sm:mb-14 reveal-up">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-fuchsia-500/15 via-purple-500/15 to-cyan-500/15 border border-purple-400/35 text-xs sm:text-sm font-black tracking-wider text-purple-700 dark:text-purple-200 mb-4 shadow-sm">
+        <span>⚡ GAME LOBBY READY</span>
+        <span class="opacity-40">|</span>
+        <span>2 款精選對決遊戲已上線</span>
+      </div>
+
+      <h1 class="neon-title text-4xl sm:text-5xl md:text-6xl font-black tracking-tight bg-gradient-to-r from-fuchsia-600 via-purple-600 to-cyan-500 dark:from-fuchsia-300 dark:via-white dark:to-cyan-300 bg-clip-text text-transparent pb-1">
+        Yi you的遊戲基地
+      </h1>
+
+      <p class="mt-3 sm:mt-4 text-sm sm:text-lg text-slate-600 dark:text-slate-300 font-medium leading-relaxed px-2">
+        挑選你最擅長的戰場！無論是考驗心理預判的極限猜拳，還是結合幸運技能的雙骰競速，立即點擊下方卡片展開對決！
+      </p>
+    </section>
+
+    <!-- 雙遊戲卡片展示區 -->
+    <section aria-label="精選遊戲列表" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto w-full">
+
+      <!-- 卡片一：猜拳終極大對決 -->
+      <a
+        href="rps.html"
+        class="game-lobby-card card-rps tilt-card group rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-xl reveal-up delay-1 focus:outline-none focus:ring-4 focus:ring-fuchsia-500/50"
+      >
+        <div>
+          <!-- 頂部標籤列 -->
+          <div class="flex items-center justify-between gap-2 mb-6">
+            <span class="px-3 py-1 rounded-full text-xs font-black tracking-wide bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300 border border-fuchsia-400/40">
+              ⚔️ 策略對決 / 心理博弈
+            </span>
+            <span class="font-mono text-xs font-extrabold text-slate-400 dark:text-slate-500">
+              STAGE 01
+            </span>
+          </div>
+
+          <!-- 視覺圖示舞台 -->
+          <div class="relative rounded-2xl bg-gradient-to-br from-fuchsia-600/20 via-purple-600/20 to-rose-500/20 border border-fuchsia-400/30 py-8 px-4 mb-6 flex items-center justify-center overflow-hidden">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(236,72,153,0.28),transparent_70%)] opacity-70 group-hover:scale-125 transition-transform duration-500"></div>
+            <div class="relative z-10 flex items-center gap-3 sm:gap-4 text-4xl sm:text-5xl select-none group-hover:scale-110 transition-transform duration-300">
+              <span class="drop-shadow-lg transform -rotate-12 group-hover:-rotate-6 transition-transform">✊</span>
+              <span class="drop-shadow-lg transform -translate-y-1 group-hover:-translate-y-2.5 transition-transform">✌️</span>
+              <span class="drop-shadow-lg transform rotate-12 group-hover:rotate-6 transition-transform">🖐️</span>
+            </div>
+          </div>
+
+          <!-- 標題與遊戲介紹 -->
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white group-hover:text-fuchsia-600 dark:group-hover:text-fuchsia-300 transition-colors mb-3">
+            猜拳終極大對決
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed mb-7">
+            考驗直覺與心理預判的經典對決！在緊張刺激的回合制交鋒中看穿對手出招，連勝累積氣勢，成為真正的猜拳王者。
+          </p>
+        </div>
+
+        <!-- 開始遊玩按鈕 -->
+        <div class="pt-2">
+          <span class="w-full py-3.5 px-6 rounded-2xl font-black text-base sm:text-lg text-white bg-gradient-to-r from-fuchsia-600 via-purple-600 to-pink-600 group-hover:from-fuchsia-500 group-hover:to-pink-500 shadow-lg shadow-fuchsia-600/30 flex items-center justify-center gap-2 transition-all">
+            <span>開始遊玩</span>
+            <span class="inline-block transform group-hover:translate-x-1.5 transition-transform">➔</span>
+          </span>
+        </div>
+      </a>
+
+      <!-- 卡片二：擲雙骰子大對決 -->
+      <a
+        href="dice.html"
+        class="game-lobby-card card-dice tilt-card group rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-xl reveal-up delay-2 focus:outline-none focus:ring-4 focus:ring-cyan-500/50"
+      >
+        <div>
+          <!-- 頂部標籤列 -->
+          <div class="flex items-center justify-between gap-2 mb-6">
+            <span class="px-3 py-1 rounded-full text-xs font-black tracking-wide bg-cyan-500/15 text-cyan-800 dark:text-amber-300 border border-cyan-400/40 dark:border-amber-400/40">
+              ✨ 幸運競速 / 技能策略
+            </span>
+            <span class="font-mono text-xs font-extrabold text-slate-400 dark:text-slate-500">
+              STAGE 02
+            </span>
+          </div>
+
+          <!-- 視覺圖示舞台 -->
+          <div class="relative rounded-2xl bg-gradient-to-br from-cyan-500/20 via-sky-600/20 to-amber-500/20 border border-cyan-400/30 py-8 px-4 mb-6 flex items-center justify-center overflow-hidden">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(6,182,212,0.28),transparent_70%)] opacity-70 group-hover:scale-125 transition-transform duration-500"></div>
+            <div class="relative z-10 flex items-center gap-4 text-5xl sm:text-6xl select-none group-hover:scale-110 transition-transform duration-300">
+              <span class="drop-shadow-lg transform -rotate-12 group-hover:rotate-6 transition-transform duration-300">🎲</span>
+              <span class="drop-shadow-lg transform rotate-12 group-hover:-rotate-6 transition-transform duration-300">🎲</span>
+            </div>
+          </div>
+
+          <!-- 標題與遊戲介紹 -->
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-amber-300 transition-colors mb-3">
+            擲雙骰子大對決
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed mb-7">
+            雙骰對決搭配四大幸運技能與奇幻環形地圖！擲出豹子通殺對手，觸發機會、命運與傳送漩渦，率先跑完兩圈奪得冠軍。
+          </p>
+        </div>
+
+        <!-- 開始遊玩按鈕 -->
+        <div class="pt-2">
+          <span class="w-full py-3.5 px-6 rounded-2xl font-black text-base sm:text-lg text-slate-950 bg-gradient-to-r from-cyan-400 via-teal-300 to-amber-400 group-hover:from-cyan-300 group-hover:to-amber-300 shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 transition-all">
+            <span>開始遊玩</span>
+            <span class="inline-block transform group-hover:translate-x-1.5 transition-transform">➔</span>
+          </span>
+        </div>
+      </a>
+
+    </section>
+  </main>
+
+  <!-- ==================== 電玩風頁尾 (Footer) ==================== -->
+  <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 pb-6 pt-4 text-center reveal-up delay-3">
+    <div class="rounded-2xl border border-slate-300/60 dark:border-white/10 bg-white/60 dark:bg-slate-900/50 backdrop-blur-sm py-3.5 px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <div class="font-bold">
+        🎮 <span class="text-slate-700 dark:text-slate-200">Yi you的遊戲基地</span> — Built for Fun &amp; Interactive Play
+      </div>
+      <div class="font-mono text-[11px] tracking-wider uppercase text-indigo-600 dark:text-cyan-400">
+        PRESS START TO PLAY • 2026
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 互動特效與主題切換腳本 ==================== -->
+  <script>
+    // 1. 深色 / 亮色模式切換與 localStorage 記憶
+    const htmlEl = document.documentElement;
+    const themeToggleBtn = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+    const themeLabel = document.getElementById("theme-label");
+
+    function applyTheme(theme) {
+      if (theme === "light") {
+        htmlEl.classList.remove("dark");
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "亮色模式";
+      } else {
+        htmlEl.classList.add("dark");
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "深色模式";
+      }
+    }
+
+    // 預設採用深色模式，若使用者曾切換過則讀取記憶
+    const savedTheme = localStorage.getItem("yiyou-arcade-theme") || "dark";
+    applyTheme(savedTheme);
+
+    themeToggleBtn.addEventListener("click", () => {
+      const nextTheme = htmlEl.classList.contains("dark") ? "light" : "dark";
+      localStorage.setItem("yiyou-arcade-theme", nextTheme);
+      applyTheme(nextTheme);
+    });
+
+    // 2. 桌機版卡片 3D 微傾斜懸停視差互動
+    const tiltCards = document.querySelectorAll(".tilt-card");
+    tiltCards.forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        if (window.innerWidth < 768) return; // 手機版維持平穩觸控
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * -4.5;
+        const rotateY = ((x - centerX) / centerX) * 4.5;
+        card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-6px)`;
+      });
+
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "";
+      });
+    });
+
+    // 3. 背景漂浮光點微粒子生成
+    const particlesContainer = document.getElementById("particles-container");
+    const particleColors = ["#c084fc", "#38bdf8", "#f472b6", "#fbbf24"];
+    for (let i = 0; i < 18; i++) {
+      const dot = document.createElement("span");
+      dot.className = "particle";
+      const size = Math.random() * 4 + 2;
+      dot.style.width = `${size}px`;
+      dot.style.height = `${size}px`;
+      dot.style.left = `${Math.random() * 100}vw`;
+      dot.style.backgroundColor = particleColors[i % particleColors.length];
+      dot.style.boxShadow = `0 0 8px ${particleColors[i % particleColors.length]}`;
+      dot.style.animationDuration = `${12 + Math.random() * 14}s`;
+      dot.style.animationDelay = `${-Math.random() * 15}s`;
+      particlesContainer.appendChild(dot);
+    }
+  </script>
+</body>
+</html>
